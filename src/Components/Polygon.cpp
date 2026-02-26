@@ -74,8 +74,8 @@ void Polygon::setPoints(const QPolygonF &points) {
             newPoints.append(points.first());
 
             if (!isValidClosure(newPoints)) {
-                this->edgePen = QPen(Qt::blue, 0.5);
-                this->fillBrush = QBrush(QColor(0, 0, 255, 120));
+                this->edgePen = QPen(Qt::red, 0.5);
+                this->fillBrush = QBrush(QColor(255, 0, 0, 120));
                 newPoints = closePolygon(newPoints);
             }
         }
@@ -89,6 +89,19 @@ QPointF Polygon::getPoint(int index) const {
     QPolygonF poly = polygon();
     if (index >= 0 && index < poly.size()) return poly.at(index);
     return QPointF();
+}
+
+std::vector<QPointF> Polygon::getPoints() const {
+    std::vector<QPointF> points;
+    QPolygonF poly = polygon();
+    for (int i = 0; i < poly.size(); i++)
+        points.push_back(poly.at(i));
+
+    return points;
+}
+
+QPolygonF Polygon::getPoly() const {
+    return this->polygon();
 }
 
 int Polygon::getClosestIndex(const QPointF& point) const {
@@ -143,6 +156,18 @@ int Polygon::insertPointBetween(const QPointF &point) {
     if (insertIndex >= 0) this->insertPoint(insertIndex, point);
     
     return insertIndex;
+}
+
+int Polygon::getIndexOfPoint(qreal x, qreal y) {
+    QPolygonF poly = polygon();
+
+    for (int i = 0; i < poly.size(); i++) {
+        if (poly.at(i).x() == x && poly.at(i).y() == y) {
+            return i;
+        }
+    }
+
+    return -1;
 }
 
 void Polygon::setClosed(bool closed) {
@@ -226,6 +251,8 @@ void Polygon::updatePointsItems() {
         this->pointItems.push_back(item);
     }
 }
+
+std::vector<QGraphicsEllipseItem*> Polygon::getPointItems() const { return this->pointItems; }
 
 qreal Polygon::getArea() const { return calculatePolygonArea(polygon()); }
 

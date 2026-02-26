@@ -46,3 +46,50 @@ public:
     void doAction();
     History* getInverse();
 };
+
+class ClosePolygon : public History {
+    Polygon* poly;
+    QPolygonF points;
+    mutable History* inverse;
+
+public:
+    ClosePolygon(Polygon *polygon, const QPolygonF& points);
+    void doAction();
+    void setInverse(History*);
+    History* getInverse();
+};
+
+class UnclosePolygon : public History {
+    Polygon* poly;
+    QPolygonF points;
+    mutable History* inverse;
+
+public:
+    UnclosePolygon(Polygon *polygon, const QPolygonF& points, History* inv);
+    void doAction();
+    History* getInverse();
+};
+
+class CompositeHistory : public History {
+public:
+    void add(History*);
+    void doAction() override;
+    History* getInverse() override;
+
+private:
+    std::vector<History*> actions;
+};
+
+class Restore : public History {
+private:
+    Polygon* poly;
+    Polygon* current;
+    QPolygonF oldPoints;
+    QGraphicsScene* scene;
+
+public:
+    Restore(Polygon* currentPtr, QPolygonF oldPoints, QGraphicsScene* scene);
+
+    void doAction() override;
+    History* getInverse() override;
+};

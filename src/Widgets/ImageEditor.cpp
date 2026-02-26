@@ -61,8 +61,8 @@ void ImageEditor::initToolbar() {
     ToolButton *delPntBtn = new ToolButton(QIcon(":/icons/del-white.svg"), this);
     delPntBtn->setToolTip("Delete Point (D)");
     QShortcut *delPointShort = new QShortcut(QKeySequence(Qt::Key_D), this);
-    connect(delPointShort, &QShortcut::activated, this, [this, delPntBtn](){ this->currentTool = ImageTools::ADD_POINT; this->setActiveTool(delPntBtn); });
-    connect(delPntBtn, &ToolButton::clicked, this, [this, delPntBtn](){ this->currentTool = ImageTools::ADD_POINT; this->setActiveTool(delPntBtn); });
+    connect(delPointShort, &QShortcut::activated, this, [this, delPntBtn](){ this->currentTool = ImageTools::DELETE_POINT; this->setActiveTool(delPntBtn); });
+    connect(delPntBtn, &ToolButton::clicked, this, [this, delPntBtn](){ this->currentTool = ImageTools::DELETE_POINT; this->setActiveTool(delPntBtn); });
     toolBtns.push_back(delPntBtn);
 
     // Move Point
@@ -80,6 +80,14 @@ void ImageEditor::initToolbar() {
     connect(selPointShort, &QShortcut::activated, this, [this, selPntBtn](){ this->currentTool = ImageTools::SELECT_POINT; this->setActiveTool(selPntBtn); });
     connect(selPntBtn, &ToolButton::clicked, this, [this, selPntBtn](){ this->currentTool = ImageTools::SELECT_POINT; this->setActiveTool(selPntBtn); });
     toolBtns.push_back(selPntBtn);
+
+    // Select Polygon
+    ToolButton *selPolyBtn = new ToolButton(QIcon(":/icons/select-single-white.svg"), this);
+    selPolyBtn->setToolTip("Select Point (V)");
+    QShortcut *selPolyShort = new QShortcut(QKeySequence(Qt::Key_B), this);
+    connect(selPolyShort, &QShortcut::activated, this, [this, selPolyBtn](){ this->currentTool = ImageTools::SELECT_POLYGON; this->setActiveTool(selPolyBtn); });
+    connect(selPolyBtn, &ToolButton::clicked, this, [this, selPolyBtn](){ this->currentTool = ImageTools::SELECT_POLYGON; this->setActiveTool(selPolyBtn); });
+    toolBtns.push_back(selPolyBtn);
 
     // Select Points using Rectangle Selection
     ToolButton *selRectBtn = new ToolButton(QIcon(":/icons/select-rect-white.svg"), this);
@@ -201,6 +209,7 @@ void ImageEditor::loadContours(std::vector<std::vector<cv::Point>> contours) {
 }
 
 void ImageEditor::undo() {
+    qDebug() << "UNDOING. Stack size: " << undoStack.size();
     if (undoStack.empty()) return;
 
     History* action = undoStack.top();

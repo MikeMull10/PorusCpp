@@ -28,11 +28,14 @@ public:
     void setPoints(const QPolygonF &points);
 
     QPointF getPoint(int index) const;
+    std::vector<QPointF> getPoints() const;
+    QPolygonF getPoly() const;
     int getClosestIndex(const QPointF& point) const;
     int getNumPoints() const;
 
     void insertPoint(int index, const QPointF &point);
     int insertPointBetween(const QPointF &point);
+    int getIndexOfPoint(qreal x, qreal y);
     
     // Closed/Open state
     void setClosed(bool closed);
@@ -54,6 +57,7 @@ public:
     QRectF boundingRect() const override;
 
     void updatePointsItems();
+    std::vector<QGraphicsEllipseItem*> getPointItems() const;
 
     qreal getArea() const;
 };
